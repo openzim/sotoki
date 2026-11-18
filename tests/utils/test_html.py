@@ -256,3 +256,44 @@ class TestRewriteUserProfileLinks:
             '<a href="/users/43968/reid-evans">reid-evans</a>', to_root=""
         )
         assert "href=" not in result
+
+
+class TestRewriteInSiteLinks:
+    """In-site links in post bodies must become relative in-ZIM links (#443)."""
+
+    @pytest.fixture(autouse=True)
+    def _setup(self, monkeypatch):
+        monkeypatch.setattr(shared, "online_domain", "example.com", raising=False)
+        monkeypatch.setattr(
+            shared, "site_details", MagicMock(highlight=False), raising=False
+        )
+        monkeypatch.setattr(
+            shared,
+            "postsdatabase",
+            MagicMock(
+                get_question_title_desc=MagicMock(return_value={"title": "Some Title"})
+            ),
+            raising=False,
+        )
+        self.rewriter = Rewriter()
+
+    @pytest.mark.parametrize(
+        "href, expected",
+        [
+            # same shapes as found in real dumps (see #443)
+            ("https://example.com/q/66521344", "../../questions/66521344/some-title"),
+            (
+                "https://example.com/questions/66521344/why-is",
+                "../../questions/66521344/some-title",
+            ),
+            ("//example.com/q/66521344", "../../questions/66521344/some-title"),
+            ("/questions/66521344", "../../questions/66521344/some-title"),
+            ("https://example.com/a/898377", "../../a/898377#898377"),
+            ("https://example.com/a/898377/178806", "../../a/898377#898377"),
+            ("/a/898377", "../../a/898377#898377"),
+        ],
+    )
+    def test_in_site_link_is_relative(self, href, expected):
+        result = self.rewriter.rewrite(f'<a href="{href}">link</a>', to_root="../../")
+        assert f'href="{expected}"' in result
+        assert "None" not in result
