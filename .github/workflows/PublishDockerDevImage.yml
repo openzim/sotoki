@@ -7,21 +7,12 @@ on:
 
 jobs:
   publish:
-    runs-on: ubuntu-24.04
-
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Build and push Docker image
-        uses: openzim/docker-publish-action@v10
-        with:
-          image-name: openzim/sotoki
-          manual-tag: dev
-          latest-on-tag: false
-          restrict-to: openzim/sotoki
-          registries: ghcr.io
-          credentials:
-            GHCRIO_USERNAME=${{ secrets.GHCR_USERNAME }}
-            GHCRIO_TOKEN=${{ secrets.GHCR_TOKEN }}
-          repo_description: auto
-          repo_overview: auto
+    if: github.repository == 'openzim/sotoki'
+    uses: openzim/overview/.github/workflows/docker-publish.yaml@v1
+    with:
+      image-name: openzim/sotoki
+      latest-on-tag: false
+      manual-tag: dev
+    secrets:
+      ghcr_username: ${{ secrets.GHCR_USERNAME }}
+      ghcr_token: ${{ secrets.GHCR_TOKEN }}
