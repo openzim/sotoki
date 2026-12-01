@@ -22,13 +22,13 @@ def number_format(number: int, *, short: bool = False):
 
     try:
         fnumber = None
-        for step, step_suff in ((1000000, "M"), (10000, "k")):
+        for step, divisor, step_suff in ((1000000, 1000000, "M"), (10000, 1000, "k")):
             if number > step:
-                fnumber = round(number / step, 2)
+                fnumber = round(number / divisor, 1)
                 suffix = step_suff
                 break
         if fnumber:
-            return f"{fnumber:,.2}{suffix}"
+            return f"{fnumber:,g}{suffix}"
         return f"{number:,}"
     except Exception:
         return number

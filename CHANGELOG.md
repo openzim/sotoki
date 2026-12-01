@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Skip unanswered posts whose XML has no `answers` element (#436)
 - Fix integration tests failing at zimcheck because `--details` is no longer a valid argument (#438)
 - Fix stackoverflow.com main page retrieval failing due to Cloudflare challenge on homepage redirect (#441)
+- Fix short view count on question pages showing wrong or scientific-notation values (e.g. `1.5k` for 15,000 views, `1e+01k` for 99,999)
 
 ### Added
 
