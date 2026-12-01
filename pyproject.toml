@@ -39,7 +39,7 @@ additional-keywords = ["stackechange", "stackoverflow"]
 
 [project.optional-dependencies]
 scripts = ["invoke==3.0.3"]
-lint = ["black==26.5.1", "ruff==0.15.20"]
+lint = ["black==26.10.1", "ruff==0.15.20"]
 check = ["pyright==1.1.411"]
 test = ["pytest==9.1.1", "coverage==7.14.3"]
 dev = [
