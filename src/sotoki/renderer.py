@@ -21,15 +21,13 @@ def number_format(number: int, *, short: bool = False):
         return f"{number:,}"
 
     try:
-        fnumber = None
-        for step, divisor, step_suff in ((1000000, 1000000, "M"), (10000, 1000, "k")):
-            if number > step:
-                fnumber = round(number / divisor, 1)
-                suffix = step_suff
-                break
-        if fnumber:
-            return f"{fnumber:,g}{suffix}"
-        return f"{number:,}"
+        if number <= 10000:  # noqa: PLR2004
+            return f"{number:,}"
+        # pick the suffix from the rounded value so 999,950+ shows as 1M, not 1,000k
+        fnumber, suffix = round(number / 1000, 1), "k"
+        if fnumber >= 1000:  # noqa: PLR2004
+            fnumber, suffix = round(number / 1000000, 1), "M"
+        return f"{fnumber:,.1f}".removesuffix(".0") + suffix
     except Exception:
         return number
 
