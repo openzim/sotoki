@@ -55,7 +55,9 @@ def rebuild_uri(
         username = first(username, uri.username, "")
         password = first(password, uri.password, "")
         hostname = first(hostname, uri.hostname, "")
-        port = first(str(port), str(uri.port), "")
+        if port is None:
+            port = uri.port
+        port = "" if port is None else str(port)
         netloc = (
             f"{username}{':' if password else ''}{password}"
             f"{'@' if username or password else ''}{hostname}"

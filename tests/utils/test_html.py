@@ -218,6 +218,29 @@ class TestRewriteComment:
         assert result.count("</code>") == 1
 
 
+@pytest.mark.parametrize(
+    ("href", "expected"),
+    [
+        ("/a/898377", "../../a/898377#898377"),
+        (
+            "https://example.com/questions/42/old-title?tab=newest#answer",
+            "../../questions/42/new-title?tab=newest#answer",
+        ),
+    ],
+)
+def test_internal_links_stay_relative(monkeypatch, href, expected):
+    monkeypatch.setattr(shared, "online_domain", "example.com", raising=False)
+    monkeypatch.setattr(
+        shared, "site_details", MagicMock(highlight=False), raising=False
+    )
+    posts = MagicMock()
+    posts.get_question_title_desc.return_value = {"title": "New title"}
+    monkeypatch.setattr(shared, "postsdatabase", posts, raising=False)
+
+    result = Rewriter().rewrite(f'<a href="{href}">post</a>', to_root="../../")
+    assert f'href="{expected}"' in result
+
+
 class TestRewriteUserProfileLinks:
     """Test that user profile links are removed when --without-user-profiles is set."""
 
