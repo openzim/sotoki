@@ -256,3 +256,23 @@ class TestRewriteUserProfileLinks:
             '<a href="/users/43968/reid-evans">reid-evans</a>', to_root=""
         )
         assert "href=" not in result
+
+
+class TestCensorWordsList:
+    """Words of --censor-words-list are all matched as whole words"""
+
+    @pytest.fixture(autouse=True)
+    def _setup(self, monkeypatch, tmp_path):
+        tmp_path.joinpath("words.list").write_text("ass\nfoo\nhell\n\n")
+        monkeypatch.setattr(shared, "online_domain", "example.com", raising=False)
+        monkeypatch.setattr(shared, "build_dir", tmp_path, raising=False)
+        monkeypatch.setattr(html_module.context, "censor_words_list", "words.list")
+        self.rewriter = Rewriter()
+
+    def test_listed_words_are_redacted(self):
+        result = self.rewriter.rewrite_string("ass, foo and hell")
+        assert result == "[redacted], [redacted] and [redacted]"
+
+    def test_words_containing_a_listed_word_are_kept(self):
+        content = "A glass in the hello class of food"
+        assert self.rewriter.rewrite_string(content) == content

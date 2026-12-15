@@ -173,12 +173,12 @@ class Rewriter:
         )
         if context.censor_words_list:
             with open(shared.build_dir.joinpath("words.list")) as fh:
-                # this will actually replace occurences of ~strings matching
-                # words in the list but those can be part of actual words or whole.
+                # only whole words are replaced
+                words = [line.strip() for line in fh if line.strip()]
                 self.words_re = re.compile(
-                    r"\b\b|\b\b".join(
-                        map(re.escape, [line.strip() for line in fh.readlines()])
-                    )
+                    rf"\b(?:{'|'.join(map(re.escape, words))})\b"
+                    if words
+                    else r"(?!)"  # an empty list matches nothing
                 )
                 # self.words_as_char_re = re.compile(
                 #     "|".join(map(re.escape,
