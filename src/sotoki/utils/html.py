@@ -437,7 +437,10 @@ class Rewriter:
         # so eventually this will lead to questions/{qid}/{slug}#{aid}
         aid_m = self.aid_re.match(uri_path)
         if aid_m:
-            aid = aid_m.groupdict().get("answer_id")
+            aid = aid_m.group("answer_id")
+            if context.question_tags and not shared.postsdatabase.has_answer(aid):
+                del link.attrs["href"]
+                return
             link["href"] = rebuild_uri(
                 uri=uri,
                 path=f"{to_root}a/{aid}",

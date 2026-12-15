@@ -7,6 +7,13 @@ from sotoki.constants import NAME, SCRAPER
 from sotoki.context import Context
 
 
+def parse_question_tags(value: str) -> frozenset[str]:
+    tags = frozenset(name.strip() for name in value.split(","))
+    if "" in tags:
+        raise argparse.ArgumentTypeError("Expected comma-separated question tags")
+    return tags
+
+
 def prepare_context(raw_args: list[str]) -> None:
     parser = argparse.ArgumentParser(
         prog=NAME,
@@ -89,6 +96,11 @@ def prepare_context(raw_args: list[str]) -> None:
         action="store_true",
         help="Remove all external links from posts and user profiles. "
         "Link text is kept but not the address. Slower",
+    )
+    censored.add_argument(
+        "--question-tags",
+        type=parse_question_tags,
+        help="Include only questions matching any of these comma-separated tags.",
     )
     censored.add_argument(
         "--without-unanswered",
@@ -258,6 +270,9 @@ def prepare_context(raw_args: list[str]) -> None:
     )
 
     args = parser.parse_args(raw_args)
+
+    if args.question_tags and (args.skip_tags_meta or args.skip_questions_meta):
+        parser.error("--question-tags requires fresh tag and question metadata")
 
     # Ignore unset values so they do not override the default specified in Context
     args_dict = {key: value for key, value in args._get_kwargs() if value}

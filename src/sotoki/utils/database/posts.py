@@ -50,7 +50,13 @@ class PostsDatabase:
     def questions_stats_key():
         return "questions_stats"
 
+    def has_answer(self, answer_id: str) -> bool:
+        return bool(shared.database.safe_command("sismember", "answer_ids", answer_id))
+
     def record_question(self, post: dict):
+        # Only filtered builds collect answer IDs for checking /a/ shortcuts.
+        if post.get("answer_ids"):
+            shared.database.pipe.sadd("answer_ids", *post["answer_ids"])
 
         # update set of users_ids (users with activity)
         for user_id in post.get("users_ids") or []:

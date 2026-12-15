@@ -58,6 +58,12 @@
       "title": "ZIM Tags",
       "description": "A semicolon (;) delimited list of tags to add to the ZIM. Scraper generic flags (category:stack_exchange, stack_exchange, ... are always added automatically)"
     },
+    "question_tags": {
+      "type": "string",
+      "required": false,
+      "title": "Question tags",
+      "description": "Include only questions matching any of these comma-separated tags."
+    },
     "without_images": {
       "type": "boolean",
       "required": false,
