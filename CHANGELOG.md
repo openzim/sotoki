@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add an integration test suite checking the produced ZIM and run it, along with zimcheck, daily (#432)
+- Enable Stack Exchange's system dark theme in generated ZIMs (#349)
 
 ## [3.1.1] - 2026-07-02
 
