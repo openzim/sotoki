@@ -9,7 +9,7 @@ from sotoki.constants import (
 )
 from sotoki.renderer import SortedSetPaginator
 from sotoki.utils.generator import Generator, Walker
-from sotoki.utils.shared import logger, shared
+from sotoki.utils.shared import context, logger, shared
 
 
 class TagsWalker(Walker):
@@ -39,6 +39,9 @@ class TagFinder(Generator):
 
     def processor(self, item):
         tag = item
+        if context.question_tags and tag["TagName"] not in context.question_tags:
+            self.release()
+            return
         if tag["Count"] == "0":
             logger.debug(f"Tag {item['TagName']} is not used.")
             self.release()

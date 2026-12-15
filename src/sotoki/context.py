@@ -57,6 +57,7 @@ class Context:
     without_user_profiles: bool = False
     without_external_links: bool = False
     without_unanswered: bool = False
+    question_tags: frozenset[str] = frozenset()
     without_users_links: bool = False
     without_names: bool = False
 
@@ -122,7 +123,8 @@ class Context:
     @property
     def any_restriction(self) -> bool:
         return (
-            self.without_unanswered
+            bool(self.question_tags)
+            or self.without_unanswered
             or self.without_images
             or self.without_user_profiles
             or self.without_external_links

@@ -493,6 +493,14 @@ class StackExchangeToZim:
         )
         if not context.skip_tags_meta:
             TagFinder().run()
+            if context.question_tags:
+                missing = context.question_tags.difference(
+                    shared.tagsdatabase.tags_ids.inverse
+                )
+                if missing:
+                    raise ValueError(
+                        "Unknown or unused tags: " + ", ".join(sorted(missing))
+                    )
         shared.tagsdatabase.ack_tags_ids()
         if not context.skip_tags_meta:
             TagExcerptRecorder().run()
@@ -513,6 +521,12 @@ class StackExchangeToZim:
         )
         if not context.skip_questions_meta:
             PostFirstPasser().run()
+        if context.question_tags and not shared.database.get_set_count(
+            shared.postsdatabase.questions_key()
+        ):
+            raise ValueError("No questions matched the selected tags and restrictions")
+        if context.question_tags:
+            shared.tagsdatabase.update_filtered_counts()
         shared.usersdatabase.ack_users_ids()
         shared.tagsdatabase.clear_extra_tags_questions_list(
             NB_PAGINATED_QUESTIONS_PER_TAG

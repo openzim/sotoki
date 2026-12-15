@@ -69,3 +69,14 @@ You don't have to make your own ZIM files of Stack Exchange's Web
 sites. Updated ZIM files are built on a regular basis for all
 of them. Look at https://library.kiwix.org/?category=stack_exchange
 to download them.
+
+### Select questions by tag
+
+Add `--question-tags "python,c++"` to include questions tagged with either
+`python` or `c++`, along with their answers and comments. Use exact tag names.
+Only selected tags appear in the archive. Combine with `--without-unanswered`
+to require an answer as well. Unknown or unused tags stop the build.
+
+The full source dump is still downloaded and scanned. Use a separate build
+directory, Redis database and output name for each selection. The existing
+`--tags` option sets ZIM metadata and does not select questions.

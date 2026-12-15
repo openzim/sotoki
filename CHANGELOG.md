@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Select questions by tag with `--question-tags` (#287)
+
 ### Fixed
 
 - Skip unanswered posts whose XML has no `answers` element (#436)
