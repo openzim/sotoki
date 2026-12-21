@@ -87,9 +87,9 @@ class Context:
         if cls._instance:
             # replace values 'in-place' so that we do not change the Context object
             # which might be already imported in some modules
-            for field in dataclasses.fields(new_instance):
+            for item in dataclasses.fields(new_instance):
                 cls._instance.__setattr__(
-                    field.name, new_instance.__getattribute__(field.name)
+                    item.name, new_instance.__getattribute__(item.name)
                 )
         else:
             cls._instance = new_instance

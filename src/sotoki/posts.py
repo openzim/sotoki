@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-import datetime
+import datetime as dt
 import re
 from typing import Any
 
@@ -14,7 +14,7 @@ def harmonize_post(post: dict):
     post["has_accepted"] = "AcceptedAnswerId" in post
     post["OwnerName"] = post.get("OwnerUserId", post.get("OwnerDisplayName"))
     post["CreationTimestamp"] = int(
-        datetime.datetime.fromisoformat(post["CreationDate"]).strftime("%s")
+        dt.datetime.fromisoformat(post["CreationDate"]).strftime("%s")
     )
     # split either by | or by >< (some dumps use the |tag1|tag2| format,
     # others use the <tag1><tag2> format)

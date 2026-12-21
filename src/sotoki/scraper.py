@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import datetime
+import datetime as dt
 import logging
 import pathlib
 import re
@@ -210,7 +210,7 @@ class StackExchangeToZim:
                 source=context.censor_words_list, dest=words_list_fpath
             )
 
-        period = datetime.datetime.now(tz=datetime.UTC).strftime("%Y-%m")
+        period = dt.datetime.now(tz=dt.UTC).strftime("%Y-%m")
         if context.fname:
             # make sure we were given a filename and not a path
             self.fname = pathlib.Path(context.fname.format(period=period))
@@ -369,7 +369,7 @@ class StackExchangeToZim:
                     ),
                     Creator=metadata.CreatorMetadata(context.creator),
                     Publisher=metadata.PublisherMetadata(context.publisher),
-                    Date=metadata.DateMetadata(datetime.date.today()),
+                    Date=metadata.DateMetadata(dt.date.today()),
                     Illustration_48x48_at_1=metadata.DefaultIllustrationMetadata(
                         illustration_data
                     ),

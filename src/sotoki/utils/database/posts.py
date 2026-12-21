@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-import datetime
+import datetime as dt
 import json
 
 import snappy
@@ -163,8 +163,8 @@ class PostsDatabase:
                 item["nb_answers"],
                 item["tags"],
             ) = json.loads(snappy.decompress(post_entry))
-            item["creation_date"] = datetime.datetime.fromtimestamp(
-                item["creation_date"], datetime.UTC
+            item["creation_date"] = dt.datetime.fromtimestamp(
+                item["creation_date"], dt.UTC
             )
             item["tags"] = [
                 shared.tagsdatabase.get_tag_name_for(t) for t in item["tags"]

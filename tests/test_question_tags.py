@@ -1,9 +1,9 @@
 import argparse
-import xml.sax
 from unittest.mock import MagicMock
 
 import pytest
 from bs4 import BeautifulSoup
+from defusedxml import sax
 
 from sotoki.entrypoint import parse_question_tags
 from sotoki.posts import PostFirstPasser, PostGenerator
@@ -65,7 +65,7 @@ def test_both_xml_passes(archive, monkeypatch, filtered, answered_only, expected
     dump = "<posts>" + "".join(rows) + "</posts>"
     first = PostFirstPasser()
     for stage in (first, PostGenerator()):
-        xml.sax.parseString(dump, stage.walker(processor=stage.processor))  # noqa: S317
+        sax.parseString(dump.encode(), stage.walker(processor=stage.processor))
 
     indexed = [
         next(iter(call.kwargs["mapping"]))
