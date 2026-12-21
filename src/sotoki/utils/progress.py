@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-import datetime
+import datetime as dt
 import json
 from collections import OrderedDict, namedtuple
 from typing import ClassVar
@@ -68,7 +68,7 @@ class Progresser:
             key: value / sum(self.STEPS.values()) for key, value in self.STEPS.items()
         }
 
-        self.last_print_on = datetime.datetime.now(datetime.UTC)
+        self.last_print_on = dt.datetime.now(dt.UTC)
 
     def update_json(self):
         """Update JSON progress file if such a file was requested"""
@@ -116,13 +116,13 @@ class Progresser:
             f"{self.current_step_progress}/{self.current_step_total}"
         )
         logger.info(msg)
-        self.last_print_on = datetime.datetime.now(datetime.UTC)
+        self.last_print_on = dt.datetime.now(dt.UTC)
 
     def print_maybe(self):
         if (
             self.current_step_updates % self.print_every_updates == 0
-            or self.last_print_on + datetime.timedelta(seconds=self.print_every_seconds)
-            < datetime.datetime.now(datetime.UTC)
+            or self.last_print_on + dt.timedelta(seconds=self.print_every_seconds)
+            < dt.datetime.now(dt.UTC)
         ):
             self.print()
 

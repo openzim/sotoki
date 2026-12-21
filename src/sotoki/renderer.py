@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-import datetime
+import datetime as dt
 from typing import Any
 
 from jinja2 import Environment, PackageLoader
@@ -38,11 +38,11 @@ def number_format_short(number: int):
     return number_format(number, short=True)
 
 
-def date_format(adate: datetime.datetime | str, fmt: str = "%b %d '%y at %H:%M"):
+def date_format(adate: dt.datetime | str, fmt: str = "%b %d '%y at %H:%M"):
     if adate:
         try:
-            if not isinstance(adate, datetime.datetime):
-                adate = datetime.datetime.fromisoformat(adate)
+            if not isinstance(adate, dt.datetime):
+                adate = dt.datetime.fromisoformat(adate)
         except ValueError:
             pass
         else:
@@ -225,8 +225,8 @@ class Renderer:
             whereis="about",
             to_root="./",
             title="About",
-            most_recent_date=datetime.datetime.fromtimestamp(
-                stats["most_recent_ts"], datetime.UTC
+            most_recent_date=dt.datetime.fromtimestamp(
+                stats["most_recent_ts"], dt.UTC
             ).strftime("%B %-d %Y"),
             total_questions=total_questions,
             nb_answers=stats["nb_answers"],
