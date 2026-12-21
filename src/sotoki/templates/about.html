@@ -28,6 +28,9 @@
                 <h3>Restrictions</h3>
                 <p>Additionnaly, the following restrictions have been applied to this specific copy:</p>
                 <ul>
+                    {% if context.question_tags %}
+                        <li>Only questions matching at least one of these tags are included: {{ context.question_tags | sort | join(", ") | e }}.</li>
+                    {% endif %}
                     {% if context.without_unanswered %}
                         <li>All questions without answers have been removed.</li>
                     {% endif %}

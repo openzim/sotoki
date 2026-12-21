@@ -57,6 +57,7 @@ class Context:
     without_user_profiles: bool = False
     without_external_links: bool = False
     without_unanswered: bool = False
+    question_tags: frozenset[str] = frozenset()
     without_users_links: bool = False
     without_names: bool = False
 
@@ -86,9 +87,9 @@ class Context:
         if cls._instance:
             # replace values 'in-place' so that we do not change the Context object
             # which might be already imported in some modules
-            for field in dataclasses.fields(new_instance):
+            for item in dataclasses.fields(new_instance):
                 cls._instance.__setattr__(
-                    field.name, new_instance.__getattribute__(field.name)
+                    item.name, new_instance.__getattribute__(item.name)
                 )
         else:
             cls._instance = new_instance
@@ -122,7 +123,8 @@ class Context:
     @property
     def any_restriction(self) -> bool:
         return (
-            self.without_unanswered
+            bool(self.question_tags)
+            or self.without_unanswered
             or self.without_images
             or self.without_user_profiles
             or self.without_external_links

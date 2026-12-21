@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-import datetime
+import datetime as dt
 import re
 from typing import Any
 
@@ -14,11 +14,21 @@ def harmonize_post(post: dict):
     post["has_accepted"] = "AcceptedAnswerId" in post
     post["OwnerName"] = post.get("OwnerUserId", post.get("OwnerDisplayName"))
     post["CreationTimestamp"] = int(
-        datetime.datetime.fromisoformat(post["CreationDate"]).strftime("%s")
+        dt.datetime.fromisoformat(post["CreationDate"]).strftime("%s")
     )
     # split either by | or by >< (some dumps use the |tag1|tag2| format,
     # others use the <tag1><tag2> format)
     post["Tags"] = re.split(r"\||><", post["Tags"][1:-1])
+
+
+def keep_question(post: dict) -> bool:
+    """Keep the index and generated pages in sync, including visible tags."""
+    if not context.question_tags:
+        return True
+    post["Tags"] = [
+        tag for tag in post["Tags"] if tag in shared.tagsdatabase.tags_ids.inverse
+    ]
+    return bool(post["Tags"])
 
 
 class WalkerWithTrigger(Walker):
@@ -47,6 +57,8 @@ class FirstPassWalker(WalkerWithTrigger):
             self.post["Tags"] = self.post.get("Tags", "")
             self.post["users_ids"] = set()
             self.post["nb_answers"] = 0
+            if context.question_tags:
+                self.post["answer_ids"] = []
             _user_to_set(self.post["users_ids"], "OwnerUserId")
             _user_to_set(self.post["users_ids"], "LastEditorUserId")
             return
@@ -64,6 +76,8 @@ class FirstPassWalker(WalkerWithTrigger):
             _user_to_set(self.post["users_ids"], "OwnerUserId")
             _user_to_set(self.post["users_ids"], "LastEditorUserId")
             self.post["nb_answers"] += 1
+            if context.question_tags:
+                self.post["answer_ids"].append(attrs["Id"])
 
     def endElement(self, name):  # noqa: N802
 
@@ -112,6 +126,9 @@ class PostFirstPasser(Generator):
             return
 
         harmonize_post(item)
+        if not keep_question(item):
+            self.release()
+            return
 
         # update stats
         self.nb_answers += item["nb_answers"]
@@ -267,6 +284,9 @@ class PostGenerator(Generator):
             self.release()
             return
         harmonize_post(post)
+        if not keep_question(post):
+            self.release()
+            return
 
         path = f'questions/{post["Id"]}/{get_slug_for(post["Title"])}'
         # prepare post page outside Lock to prevent dead-lock on image discovery

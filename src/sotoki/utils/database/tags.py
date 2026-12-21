@@ -109,6 +109,17 @@ class TagsDatabase:
         """releases the PostId/Type mapping used to filter usedful posts"""
         del self.tags_details_ids
 
+    def update_filtered_counts(self):
+        """Count retained questions before pagination truncates each tag's index."""
+        for tag_id, name in list(self.tags_ids.items()):
+            count = shared.database.get_set_count(self.tag_key(name))
+            if count:
+                shared.database.pipe.zadd(self.tags_key(), mapping={name: count})
+            else:
+                shared.database.pipe.zrem(self.tags_key(), name)
+                del self.tags_ids[tag_id]
+        shared.database.commit()
+
     def clear_extra_tags_questions_list(self, at_most: int):
         """only keep at_most question IDs per tag in the database
 

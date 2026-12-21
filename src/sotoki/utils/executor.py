@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-import datetime
+import datetime as dt
 import queue
 import threading
 from collections.abc import Callable
@@ -130,12 +130,12 @@ class SotokiExecutor(queue.Queue):
         logger.debug(f"joining all threads for {self.prefix}")
         self.no_more = True
         for num, t in enumerate(self._workers):
-            deadline = datetime.datetime.now(datetime.UTC) + datetime.timedelta(
+            deadline = dt.datetime.now(dt.UTC) + dt.timedelta(
                 seconds=thread_deadline_sec
             )
             logger.debug(f"Giving {self.prefix}{num} {thread_deadline_sec}s to join")
             e = threading.Event()
-            while t.is_alive() and datetime.datetime.now(datetime.UTC) < deadline:
+            while t.is_alive() and dt.datetime.now(dt.UTC) < deadline:
                 t.join(1)
                 e.wait(timeout=2)
             if t.is_alive():

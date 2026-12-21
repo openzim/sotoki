@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-import datetime
+import datetime as dt
 import json
 
 import snappy
@@ -50,7 +50,13 @@ class PostsDatabase:
     def questions_stats_key():
         return "questions_stats"
 
+    def has_answer(self, answer_id: str) -> bool:
+        return bool(shared.database.safe_command("sismember", "answer_ids", answer_id))
+
     def record_question(self, post: dict):
+        # Only filtered builds collect answer IDs for checking /a/ shortcuts.
+        if post.get("answer_ids"):
+            shared.database.pipe.sadd("answer_ids", *post["answer_ids"])
 
         # update set of users_ids (users with activity)
         for user_id in post.get("users_ids") or []:
@@ -157,8 +163,8 @@ class PostsDatabase:
                 item["nb_answers"],
                 item["tags"],
             ) = json.loads(snappy.decompress(post_entry))
-            item["creation_date"] = datetime.datetime.fromtimestamp(
-                item["creation_date"], datetime.UTC
+            item["creation_date"] = dt.datetime.fromtimestamp(
+                item["creation_date"], dt.UTC
             )
             item["tags"] = [
                 shared.tagsdatabase.get_tag_name_for(t) for t in item["tags"]
