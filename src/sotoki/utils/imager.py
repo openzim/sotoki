@@ -39,6 +39,26 @@ from sotoki.utils.database.files import File, FileDatabase
 from sotoki.utils.html import parse_retry_after_header
 from sotoki.utils.shared import context, logger, shared
 
+# https://www.mediawiki.org/wiki/Common_thumbnail_sizes
+WIKIMEDIA_WIDTHS = (20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3840)
+
+
+def _download_url(url: urllib.parse.ParseResult) -> str:
+    """Use a supported Wikimedia thumbnail width without changing the ZIM path."""
+    if (
+        url.hostname in {"upload.wikimedia.org", "thumb.wikimedia.org"}
+        and "/thumb/" in url.path
+    ):
+        directory, _, filename = url.path.rpartition("/")
+        match = re.match(r"([0-9]{1,5})px-", filename)
+        if match:
+            requested = int(match[1])
+            width = next(
+                (w for w in WIKIMEDIA_WIDTHS if w >= requested), WIKIMEDIA_WIDTHS[-1]
+            )
+            url = url._replace(path=f"{directory}/{width}{filename[match.end(1):]}")
+    return url.geturl()
+
 
 @dataclass(kw_only=True)
 class HostData:
@@ -183,7 +203,7 @@ class Imager:
                 files_to_download=files_to_download
             )
         self.hosts[parsed_url.hostname].files_to_download.push(
-            File(url=parsed_url.geturl(), zim_path=path, download_attempts=0)
+            File(url=_download_url(parsed_url), zim_path=path, download_attempts=0)
         )
 
         return path
