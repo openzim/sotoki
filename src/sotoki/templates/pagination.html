@@ -3,7 +3,7 @@
     {% if page_obj.has_previous() %}
         <a class="s-pagination--item" href="{{ to_root }}{{ target }}_page={{ page_obj.previous_page_number() }}" rel="prev" title="Go to page {{ page_obj.previous_page_number() }}">Prev </a>
     {% endif %}
-    {% for i in page_obj.paginator.get_elided_page_range() %}
+    {% for i in page_obj.paginator.get_elided_page_range(page_obj.number) %}
         {% if page_obj.number == i %}
             <div class="s-pagination--item is-selected">{{ i }}</div>
         {% else %}
