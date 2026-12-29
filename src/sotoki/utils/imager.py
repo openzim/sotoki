@@ -49,6 +49,7 @@ class HostData:
     download_success: int = 0
     download_failure: int = 0
     downloads_complete: bool = False
+    in_flight: int = 0
     requests_done_since_last_speed_change: int = 0
 
 
@@ -215,45 +216,48 @@ class Imager:
         while not self.aborted:
             now = datetime.now(UTC)
 
-            # check if all downloads have completed and exit
-            if self.all_hosts_done:
-                return None
+            with shared.lock:
+                # check if all downloads have completed and exit
+                if self.all_hosts_done:
+                    return None
 
-            for hostname, host_data in self.hosts.items():
-                # check for conditions which leads to ignore current host
-                if (
-                    host_data.downloads_complete
-                    or (
-                        host_data.not_before_date is not None
-                        and host_data.not_before_date > now
-                    )
-                    or (
-                        host_data.last_request_date is not None
-                        and host_data.last_request_date
-                        + timedelta(
-                            milliseconds=host_data.request_interval_milliseconds
+                for hostname, host_data in self.hosts.items():
+                    # check for conditions which leads to ignore current host
+                    if (
+                        host_data.downloads_complete
+                        or (
+                            host_data.not_before_date is not None
+                            and host_data.not_before_date > now
                         )
-                        > now
+                        or (
+                            host_data.last_request_date is not None
+                            and host_data.last_request_date
+                            + timedelta(
+                                milliseconds=host_data.request_interval_milliseconds
+                            )
+                            > now
+                        )
+                    ):
+                        continue
+
+                    # grab new file from Redis queue
+                    file_to_download = host_data.files_to_download.pop()
+                    if file_to_download is None:
+                        if host_data.in_flight == 0:
+                            logger.debug(f"{hostname} has completed all its downloads")
+                            host_data.downloads_complete = True
+                        continue
+
+                    # update last_request_date and in_flight while holding the lock
+                    host_data.last_request_date = now
+                    host_data.in_flight += 1
+                    return FileToDownload(
+                        url=file_to_download.url,
+                        zim_path=file_to_download.zim_path,
+                        download_attempts=file_to_download.download_attempts,
+                        host_data=host_data,
+                        hostname=hostname,
                     )
-                ):
-                    continue
-
-                # grab new file from Redis queue
-                file_to_download = host_data.files_to_download.pop()
-                if file_to_download is None:
-                    logger.debug(f"{hostname} has completed all its downloads")
-                    host_data.downloads_complete = True
-                    continue
-
-                # modify lastRequestDate immediately so that all workers are aware
-                host_data.last_request_date = now
-                return FileToDownload(
-                    url=file_to_download.url,
-                    zim_path=file_to_download.zim_path,
-                    download_attempts=file_to_download.download_attempts,
-                    host_data=host_data,
-                    hostname=hostname,
-                )
 
             # pause few milliseconds, no host has something to process yet (just to not
             # burn CPU)
@@ -262,11 +266,14 @@ class Imager:
     def worker_loop(self):
         try:
             while not self.aborted:
-                with shared.lock:
-                    next_file = self._get_next_file_to_download()
+                next_file = self._get_next_file_to_download()
                 if next_file is None:
                     break
-                self.process_image(next_file)
+                try:
+                    self.process_image(next_file)
+                finally:
+                    with shared.lock:
+                        next_file.host_data.in_flight -= 1
         except Exception:
             self.abort()
 
